@@ -7,6 +7,7 @@ Dialog that returns promises
 [![downloads](https://img.shields.io/npm/dm/dialog-promise.svg)](https://npmjs.org/package/dialog-promise)
 [![build](https://github.com/codenautas/dialog-promise/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/codenautas/dialog-promise/actions/workflows/build-and-test.yml)
 [![coverage](https://img.shields.io/coveralls/codenautas/dialog-promise/master.svg)](https://coveralls.io/r/codenautas/dialog-promise)
+[![sonar](https://sonarcloud.io/api/project_badges/measure?project=codenautas_dialog-promise&metric=alert_status)](https://sonarcloud.io/summary/overall?id=codenautas_dialog-promise)
 [![qa-control](https://github.com/codenautas/dialog-promise/actions/workflows/qa-control.yml/badge.svg)](https://github.com/codenautas/dialog-promise/actions/workflows/qa-control.yml)
 
 

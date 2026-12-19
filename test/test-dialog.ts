@@ -61,7 +61,7 @@ declare const discrepances: {
     showAndThrow(obtained: unknown, expected: unknown, opts?: {showContext?: string}): void
 };
 
-function sleep(ms: number): Promise<void>{
+async function sleep(ms: number): Promise<void>{
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
@@ -84,7 +84,7 @@ function find<T extends Element>(within: ParentNode, selector: string): T{
 
 function buttonByText(within: HTMLElement, text: string): HTMLButtonElement{
     var button = Array.prototype.slice.call(within.querySelectorAll('button')).find(
-        (candidate: HTMLButtonElement) => candidate.textContent == text
+        (candidate: HTMLButtonElement) => candidate.textContent === text
     );
     if(!button) throw new Error('button not found: ' + text);
     return button;
@@ -120,7 +120,7 @@ describe("dialog-promise", function(){
         var backgrounds = document.querySelectorAll('.dialog-promise-background').length;
         // closes what a failed test left open, so the following tests can run
         Array.prototype.forEach.call(document.querySelectorAll('.dialog-promise-background'), (background: HTMLElement) => background.click());
-        if(this.currentTest && this.currentTest.state == 'passed'){
+        if(this.currentTest && this.currentTest.state === 'passed'){
             discrepances.showAndThrow(openDialogs, 0, {showContext: 'all dialogs must be closed'});
             discrepances.showAndThrow(backgrounds, 0, {showContext: 'all backgrounds must be removed'});
         }
@@ -184,7 +184,7 @@ describe("dialog-promise", function(){
                 buttonByText(dialog, 'Ok').click();
                 await promise;
             }finally{
-                document.body.removeChild(anchor);
+                anchor.remove();
             }
         });
         it("is docked under-right when it does not fit at the right", async function(){
@@ -202,7 +202,7 @@ describe("dialog-promise", function(){
                 buttonByText(dialog, 'Ok').click();
                 await promise;
             }finally{
-                document.body.removeChild(anchor);
+                anchor.remove();
             }
         });
         it("replaces an element while it is open", async function(){
@@ -219,7 +219,7 @@ describe("dialog-promise", function(){
                 await promise;
                 discrepances.showAndThrow(replaced.style.display, 'block');
             }finally{
-                document.body.removeChild(container);
+                container.remove();
             }
         });
         it("prevents the keys outside the dialog unless allow-write", async function(){
@@ -230,13 +230,13 @@ describe("dialog-promise", function(){
             document.body.appendChild(allowed);
             try{
                 var promise = alertPromise('modal');
-                discrepances.showAndThrow(keydown(outside, 'Q'.charCodeAt(0)).defaultPrevented, true);
-                discrepances.showAndThrow(keydown(allowed, 'Q'.charCodeAt(0)).defaultPrevented, false);
+                discrepances.showAndThrow(keydown(outside, 'Q'.codePointAt(0)!).defaultPrevented, true);
+                discrepances.showAndThrow(keydown(allowed, 'Q'.codePointAt(0)!).defaultPrevented, false);
                 buttonByText(lastDialog(), 'Ok').click();
                 await promise;
             }finally{
-                document.body.removeChild(outside);
-                document.body.removeChild(allowed);
+                outside.remove();
+                allowed.remove();
             }
         });
         it("uses the spanish messages", async function(){
@@ -342,7 +342,7 @@ describe("dialog-promise", function(){
             var promise = promptPromise('Your name?', wide);
             var input = find<HTMLInputElement>(lastDialog(), 'input');
             await sleep(50);
-            discrepances.showAndThrow(input.style.width != '', true);
+            discrepances.showAndThrow(input.style.width !== '', true);
             buttonByText(lastDialog(), 'Ok').click();
             discrepances.showAndThrow(await promise, wide);
         });
@@ -371,7 +371,7 @@ describe("dialog-promise", function(){
             input.focus();
             var event = keydown(input, KEY.TAB);
             discrepances.showAndThrow(event.defaultPrevented, true);
-            discrepances.showAndThrow(document.activeElement != input && dialog.contains(document.activeElement), true);
+            discrepances.showAndThrow(document.activeElement !== input && dialog.contains(document.activeElement), true);
             keydown(input, KEY.TAB, {shiftKey: true});
             keydown(document.body, KEY.ESC);
             await expectRejection(promise, 'Escaped');
@@ -418,7 +418,7 @@ describe("dialog-promise", function(){
         it("has a filter when the menu is large and filters with the initial search", async function(){
             var large: MenuOption[] = [];
             for(var i = 1; i <= DialogPromise.defaultOpts.lengthMenuWithoutFilter + 1; i++){
-                large.push({value: i, label: 'Item number ' + i + (i == 2 ? ' special' : '')});
+                large.push({value: i, label: 'Item number ' + i + (i === 2 ? ' special' : '')});
             }
             var ready: () => void = () => undefined;
             var whenReady = new Promise<void>(resolve => { ready = resolve; });
@@ -438,13 +438,13 @@ describe("dialog-promise", function(){
             var span = find<HTMLSpanElement>(upperDiv, 'span');
             discrepances.showAndThrow(keydown(span, KEY.ENTER).defaultPrevented, true, {showContext: 'ENTER in the filter'});
             span.textContent = 'two';
-            keydown(span, 'O'.charCodeAt(0));
-            keydown(span, 'O'.charCodeAt(0));
+            keydown(span, 'O'.codePointAt(0)!);
+            keydown(span, 'O'.codePointAt(0)!);
             await sleep(300);
             var style = find<HTMLStyleElement>(dialog, 'style');
             discrepances.showAndThrow(style.textContent!.includes('two'), true);
             span.textContent = '';
-            keydown(span, 'O'.charCodeAt(0));
+            keydown(span, 'O'.codePointAt(0)!);
             await sleep(300);
             discrepances.showAndThrow(style.textContent, '');
             keydown(document.body, KEY.ESC);
@@ -483,7 +483,7 @@ describe("dialog-promise", function(){
         it("uses the explicit hotkey of a button", async function(){
             var promise = simpleFormPromise({elementsList: ['Choose', {label: 'First', value: 1}, {label: 'Second', value: 2, hotkey: 'X'}]});
             if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
-            keydown(document.body, 'X'.charCodeAt(0));
+            keydown(document.body, 'X'.codePointAt(0)!);
             discrepances.showAndThrow(await promise, 2);
         });
     });
