@@ -124,8 +124,18 @@ option            |def           |use
 <!--lang:es-->
 Despliega un menú
 
+Para que el menú se abra con Chile marcado y a la vista, pasá
+`{initialValue: 'cl'}` como segundo parámetro en el ejemplo de abajo.
+Se marca la primera opción seleccionable cuyo `value` coincida en valor y
+tipo. Con Enter se confirma la opción y con las flechas se cambia.
+
 <!--lang:en--]
 Display a menu
+
+Pass `{initialValue: 'cl'}` as the second argument to highlight Chile in the
+example below and scroll it into view. The first selectable option whose
+`value` matches exactly is highlighted. Press Enter to confirm it or use
+the arrow keys to change the selection.
 
 [!--lang:*-->
 

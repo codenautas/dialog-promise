@@ -26,6 +26,7 @@ type DialogOpts = {
     askForNoRepeat?: string | {timeout: number}
     inputDef?: {lines?: number, attributes?: Record<string, string>}
     withMenuFilter?: boolean
+    initialValue?: unknown
     initialSearch?: {text?: string, initialKeystrokes?: string}
     whenReady?: () => void
 };
@@ -406,6 +407,54 @@ describe("dialog-promise", function(){
             keydown(document.body, KEY.UP);
             var event = keydown(document.body, KEY.ENTER);
             discrepances.showAndThrow(event.defaultPrevented, true);
+            discrepances.showAndThrow(await promise, 'two');
+        });
+        it("starts keyboard navigation at the current value and skips separators", async function(){
+            var promise = miniMenuPromise(menu, {initialValue: 'two'});
+            var dialog = lastDialog();
+            discrepances.showAndThrow(find<HTMLElement>(dialog, 'tr[key-selected]').textContent, 'Option two');
+            keydown(document.body, KEY.DOWN);
+            keydown(document.body, KEY.ENTER);
+            discrepances.showAndThrow(await promise, 'three');
+        });
+        it("accepts a falsy initial value and selects only the first exact match", async function(){
+            var promise = miniMenuPromise([
+                {label: 'None'},
+                {value: '0', label: 'String'},
+                {value: 0, label: 'Zero'},
+                {value: 0, label: 'Another zero'}
+            ], {initialValue: 0});
+            var dialog = lastDialog();
+            discrepances.showAndThrow(dialog.querySelectorAll('tr[key-selected]').length, 1);
+            discrepances.showAndThrow(find<HTMLElement>(dialog, 'tr[key-selected]').textContent, 'Zero');
+            keydown(document.body, KEY.ENTER);
+            discrepances.showAndThrow(await promise, 0);
+        });
+        it("scrolls the initial option into view in a long menu", async function(){
+            var large = Array.from({length: 50}, (_, i) => ({value: i, label: 'Item ' + i}));
+            var ready: () => void = () => undefined;
+            var whenReady = new Promise<void>(resolve => { ready = resolve; });
+            var promise = miniMenuPromise(large, {
+                initialValue: 45, setAttrs: {style: 'max-height: 120px'}, whenReady: () => ready()
+            });
+            await whenReady;
+            var dialog = lastDialog();
+            var row = find<HTMLElement>(dialog, 'tr[key-selected]').getBoundingClientRect();
+            var bounds = dialog.getBoundingClientRect();
+            discrepances.showAndThrow(row.top >= bounds.top && row.bottom <= bounds.bottom + 1, true);
+            keydown(document.body, KEY.ENTER);
+            discrepances.showAndThrow(await promise, 45);
+        });
+        it("does not confirm a selection hidden by the filter", async function(){
+            var ready: () => void = () => undefined;
+            var whenReady = new Promise<void>(resolve => { ready = resolve; });
+            var promise = miniMenuPromise(menu, {
+                withMenuFilter: true, initialValue: 'one', initialSearch: {text: 'two'}, whenReady: () => ready()
+            });
+            await whenReady;
+            discrepances.showAndThrow(lastDialog().querySelectorAll('tr[key-selected]').length, 0);
+            keydown(document.body, KEY.DOWN);
+            keydown(document.body, KEY.ENTER);
             discrepances.showAndThrow(await promise, 'two');
         });
         it("resolves the result of doneFun", async function(){
