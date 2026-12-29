@@ -78,6 +78,11 @@ option            |def           |use
 ## miniMenuPromise(elementsList[, opts])
 Display a menu
 
+Pass `{initialValue: 'cl'}` as the second argument to highlight Chile in the
+example below and scroll it into view. The first selectable option whose
+`value` matches exactly is highlighted. Press Enter to confirm it or use
+the arrow keys to change the selection.
+
 
 ```html
 <script src="dialog-promise.js"></script>
